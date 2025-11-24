@@ -1,0 +1,685 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web 開發元件視覺字典 (Visual Dictionary)</title>
+
+    <!-- 程式碼高亮庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <!-- 字型 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Fira+Code:wght@400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #334155;
+            --border: #e2e8f0;
+            --code-bg: #282c34;
+        }
+
+        body.dark {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #e2e8f0;
+            --border: #334155;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: "Noto Sans TC", sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding-bottom: 50px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Header & Search */
+        header {
+            background: var(--surface);
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        h1 { margin: 0 0 1rem 0; font-size: 1.8rem; }
+        
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        #searchInput:focus { border-color: var(--primary); }
+
+        /* Filters */
+        .filter-tags {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Grid Layout */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        /* Component Card */
+        .comp-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .comp-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Card Header (Term Name) */
+        .comp-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(0,0,0,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .comp-name { font-weight: 700; color: var(--primary); }
+        .comp-sub { font-size: 0.8rem; color: #888; }
+
+        /* Visual Preview Area */
+        .comp-preview {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 120px;
+            background-image: radial-gradient(var(--border) 1px, transparent 1px);
+            background-size: 10px 10px;
+        }
+
+        /* Code Area */
+        .comp-code {
+            display: none;
+            padding: 0;
+            background: var(--code-bg);
+            border-top: 1px solid var(--border);
+            position: relative;
+        }
+        .comp-code.show { display: block; }
+        pre { margin: 0; padding: 15px; overflow-x: auto; }
+        code { font-family: 'Fira Code', monospace; font-size: 0.85rem; }
+
+        .toggle-code-btn {
+            width: 100%;
+            padding: 8px;
+            background: var(--surface);
+            border: none;
+            border-top: 1px solid var(--border);
+            color: #666;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .toggle-code-btn:hover { background: #f0f0f0; }
+        body.dark .toggle-code-btn:hover { background: #333; }
+
+        /* --- Specific Component Styles (Dictionary Items) --- */
+        
+        /* Toggle Switch */
+        .toggle-switch { position: relative; width: 44px; height: 24px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* Badge */
+        .badge { display: inline-block; padding: 0.25em 0.6em; font-size: 0.75em; font-weight: 700; color: #fff; background-color: #ef4444; border-radius: 99rem; }
+        
+        /* Spinner */
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid var(--primary); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Pagination */
+        .pagination { display: inline-flex; list-style: none; padding: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+        .pagination li a { display: block; padding: 8px 12px; text-decoration: none; color: var(--text); border-right: 1px solid var(--border); background: var(--surface); }
+        .pagination li a:hover, .pagination li.active a { background: var(--primary); color: white; }
+
+        /* Tooltip */
+        .tooltip-box { position: relative; display: inline-block; border-bottom: 1px dotted black; cursor: help; }
+        .tooltip-text { visibility: hidden; width: 120px; background-color: #333; color: #fff; text-align: center; border-radius: 6px; padding: 5px; position: absolute; z-index: 1; bottom: 125%; left: 50%; margin-left: -60px; opacity: 0; transition: opacity 0.3s; }
+        .tooltip-box:hover .tooltip-text { visibility: visible; opacity: 1; }
+
+        /* Card Demo */
+        .demo-card { width: 100%; max-width: 200px; border: 1px solid var(--border); border-radius: 8px; padding: 15px; background: var(--surface); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+        /* Breadcrumb */
+        .breadcrumb ol { list-style: none; display: flex; padding: 0; margin: 0; font-size: 0.9rem; }
+        .breadcrumb li+li:before { content: "/"; margin: 0 8px; color: #ccc; }
+        .breadcrumb a { text-decoration: none; color: var(--primary); }
+
+        /* Floating Button */
+        #themeBtn { position: fixed; right: 20px; bottom: 20px; width: 50px; height: 50px; border-radius: 50%; border: none; background: var(--primary); color: white; font-size: 1.5rem; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+     	 /* --- 新增元件樣式 (進度條 & 側邊欄) --- */
+
+        /* 1. Progress Bar (進度條) */
+        .progress-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 99px;
+            height: 10px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 99px;
+            transition: width 0.3s ease;
+        }
+
+        /* 2. Mini Sidebar Demo (側邊欄 - 縮小示意圖) */
+        .layout-demo {
+            display: flex;
+            width: 100%;
+            height: 100px;
+            border: 1px solid #ccc;
+            background: #fff;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+        .layout-sidebar {
+            width: 30%;
+            background-color: #1e293b;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .sidebar-line { height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; }
+        .layout-content {
+            flex: 1;
+            background-color: #f1f5f9;
+            padding: 10px;
+        }
+        .content-block { height: 20px; background: #e2e8f0; width: 80%; border-radius: 4px; }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Web 元件視覺字典</h1>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="🔍 搜尋元件... (例如: 按鈕, 輸入框, 卡片)">
+        </div>
+        <div class="filter-tags" id="filterTags">
+            <button class="filter-btn active" data-filter="all">全部</button>
+            <button class="filter-btn" data-filter="input">表單輸入</button>
+            <button class="filter-btn" data-filter="nav">導航</button>
+            <button class="filter-btn" data-filter="feedback">回饋狀態</button>
+            <button class="filter-btn" data-filter="display">資料展示</button>
+        </div>
+    </header>
+
+    <main class="container" id="dictionaryGrid">
+        
+        <!-- === 這裡開始是「字典條目」，每一個 .comp-card 都是一個元件 === -->
+        
+        <!-- 1. Input -->
+        <div class="comp-card" data-category="input" data-keywords="input text field 輸入框 文字欄位">
+            <div class="comp-header">
+                <span class="comp-name">Input (輸入框)</span>
+                <span class="comp-sub">&lt;input&gt;</span>
+            </div>
+            <div class="comp-preview">
+                <input type="text" placeholder="請輸入文字..." style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;input type="text" placeholder="提示文字"&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 2. Button -->
+        <div class="comp-card" data-category="input" data-keywords="button btn 按鈕 點擊">
+            <div class="comp-header">
+                <span class="comp-name">Button (按鈕)</span>
+                <span class="comp-sub">&lt;button&gt;</span>
+            </div>
+            <div class="comp-preview">
+                <button style="padding: 8px 16px; background: #3b82f6; color: white; border: none; border-radius: 4px; cursor: pointer;">提交</button>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;button&gt;提交&lt;/button&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 3. Checkbox -->
+        <div class="comp-card" data-category="input" data-keywords="checkbox check 核取方塊 打勾 多選">
+            <div class="comp-header">
+                <span class="comp-name">Checkbox (核取方塊)</span>
+                <span class="comp-sub">&lt;input type="checkbox"&gt;</span>
+            </div>
+            <div class="comp-preview">
+                <label style="cursor: pointer;"><input type="checkbox" checked> 記住我</label>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;label&gt;
+  &lt;input type="checkbox" checked&gt; 選項
+&lt;/label&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 4. Radio -->
+        <div class="comp-card" data-category="input" data-keywords="radio 單選按鈕 選項">
+            <div class="comp-header">
+                <span class="comp-name">Radio (單選鈕)</span>
+                <span class="comp-sub">&lt;input type="radio"&gt;</span>
+            </div>
+            <div class="comp-preview">
+                <div style="display:flex; gap:10px;">
+                    <label><input type="radio" name="g1" checked> A</label>
+                    <label><input type="radio" name="g1"> B</label>
+                </div>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;input type="radio" name="group1"&gt; A
+&lt;input type="radio" name="group1"&gt; B</code></pre>
+            </div>
+        </div>
+
+        <!-- 5. Select -->
+        <div class="comp-card" data-category="input" data-keywords="select dropdown 下拉選單 選項">
+            <div class="comp-header">
+                <span class="comp-name">Select (下拉選單)</span>
+                <span class="comp-sub">&lt;select&gt;</span>
+            </div>
+            <div class="comp-preview">
+                <select style="padding: 5px;"><option>蘋果</option><option>香蕉</option></select>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;select&gt;
+  &lt;option&gt;選項 1&lt;/option&gt;
+  &lt;option&gt;選項 2&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 6. Toggle Switch -->
+        <div class="comp-card" data-category="input" data-keywords="toggle switch 開關 切換">
+            <div class="comp-header">
+                <span class="comp-name">Toggle (切換開關)</span>
+                <span class="comp-sub">CSS Component</span>
+            </div>
+            <div class="comp-preview">
+                <label class="toggle-switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-css">/* 需要搭配 CSS 使用，見原始碼 style 區塊 */
+&lt;label class="toggle-switch"&gt;
+  &lt;input type="checkbox"&gt;
+  &lt;span class="slider"&gt;&lt;/span&gt;
+&lt;/label&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 7. Card -->
+        <div class="comp-card" data-category="display" data-keywords="card panel 卡片 區塊">
+            <div class="comp-header">
+                <span class="comp-name">Card (卡片)</span>
+                <span class="comp-sub">div.card</span>
+            </div>
+            <div class="comp-preview">
+                <div class="demo-card">
+                    <strong style="display:block; margin-bottom:5px;">標題</strong>
+                    <span style="font-size:0.8rem; color:#666;">這是卡片內容容器...</span>
+                </div>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;div class="card"&gt;
+  &lt;h3&gt;標題&lt;/h3&gt;
+  &lt;p&gt;內容...&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 8. Breadcrumbs -->
+        <div class="comp-card" data-category="nav" data-keywords="breadcrumb path 麵包屑 路徑 導航">
+            <div class="comp-header">
+                <span class="comp-name">Breadcrumb (麵包屑)</span>
+                <span class="comp-sub">nav &gt; ol</span>
+            </div>
+            <div class="comp-preview">
+                <nav class="breadcrumb">
+                    <ol>
+                        <li><a href="#">首頁</a></li>
+                        <li><a href="#">分類</a></li>
+                        <li>產品</li>
+                    </ol>
+                </nav>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;nav&gt;
+  &lt;ol&gt;
+    &lt;li&gt;&lt;a href="#"&gt;Home&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;Current&lt;/li&gt;
+  &lt;/ol&gt;
+&lt;/nav&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 9. Pagination -->
+        <div class="comp-card" data-category="nav" data-keywords="pagination page 分頁 頁碼">
+            <div class="comp-header">
+                <span class="comp-name">Pagination (分頁)</span>
+                <span class="comp-sub">ul.pagination</span>
+            </div>
+            <div class="comp-preview">
+                <ul class="pagination">
+                    <li><a href="#">&lt;</a></li>
+                    <li class="active"><a href="#">1</a></li>
+                    <li><a href="#">2</a></li>
+                    <li><a href="#">&gt;</a></li>
+                </ul>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;ul class="pagination"&gt;
+  &lt;li&gt;&lt;a href="#"&gt;1&lt;/a&gt;&lt;/li&gt;
+  &lt;li class="active"&gt;&lt;a href="#"&gt;2&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 10. Badge/Tag -->
+        <div class="comp-card" data-category="feedback" data-keywords="badge tag label 徽章 標籤 標記">
+            <div class="comp-header">
+                <span class="comp-name">Badge (徽章/標籤)</span>
+                <span class="comp-sub">span.badge</span>
+            </div>
+            <div class="comp-preview">
+                <span style="margin-right:5px;">訊息</span>
+                <span class="badge">99+</span>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;span class="badge"&gt;New&lt;/span&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 11. Spinner/Loader -->
+        <div class="comp-card" data-category="feedback" data-keywords="spinner loader loading 載入中 轉圈">
+            <div class="comp-header">
+                <span class="comp-name">Spinner (載入動畫)</span>
+                <span class="comp-sub">CSS Animation</span>
+            </div>
+            <div class="comp-preview">
+                <div class="loader"></div>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-css">/* 見 style .loader 區塊 */
+&lt;div class="loader"&gt;&lt;/div&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 12. Tooltip -->
+        <div class="comp-card" data-category="feedback" data-keywords="tooltip hint 提示框 浮動提示">
+            <div class="comp-header">
+                <span class="comp-name">Tooltip (提示框)</span>
+                <span class="comp-sub">CSS Hover</span>
+            </div>
+            <div class="comp-preview">
+                <div class="tooltip-box">滑鼠移過來
+                    <span class="tooltip-text">這是提示文字！</span>
+                </div>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;div class="tooltip"&gt;
+  文字
+  &lt;span class="tooltiptext"&gt;提示內容&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 13. Alert -->
+        <div class="comp-card" data-category="feedback" data-keywords="alert warning error success 警告 提示訊息">
+            <div class="comp-header">
+                <span class="comp-name">Alert (警告訊息)</span>
+                <span class="comp-sub">div.alert</span>
+            </div>
+            <div class="comp-preview">
+                <div style="padding:10px; background:#fee2e2; color:#b91c1c; border-radius:4px; font-size:0.9rem;">
+                    ⚠️ 發生錯誤，請檢查網路。
+                </div>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;div class="alert-error"&gt;錯誤訊息&lt;/div&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 14. Avatar -->
+        <div class="comp-card" data-category="display" data-keywords="avatar user image 頭像 大頭貼">
+            <div class="comp-header">
+                <span class="comp-name">Avatar (頭像)</span>
+                <span class="comp-sub">img.rounded</span>
+            </div>
+            <div class="comp-preview">
+                <img src="https://ui-avatars.com/api/?name=User&background=3b82f6&color=fff" style="width:40px; height:40px; border-radius:50%;" alt="Avatar">
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;img src="..." style="border-radius: 50%;"&gt;</code></pre>
+            </div>
+        </div>
+        
+        <!-- 15. Accordion (簡單版) -->
+        <div class="comp-card" data-category="display" data-keywords="accordion details summary 手風琴 摺疊選單">
+            <div class="comp-header">
+                <span class="comp-name">Accordion (摺疊/手風琴)</span>
+                <span class="comp-sub">&lt;details&gt;</span>
+            </div>
+            <div class="comp-preview">
+                <details style="cursor:pointer; width:100%;">
+                    <summary>點擊展開詳情</summary>
+                    <p style="font-size:0.8rem; margin-top:5px; padding:5px; background:#eee;">這裡是被隱藏的內容。</p>
+                </details>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;details&gt;
+  &lt;summary&gt;標題&lt;/summary&gt;
+  &lt;p&gt;內容...&lt;/p&gt;
+&lt;/details&gt;</code></pre>
+            </div>
+        </div>
+
+      <!-- 16. Progress Bar -->
+        <div class="comp-card" data-category="feedback" data-keywords="progress bar loading status 進度條 載入 長條圖">
+            <div class="comp-header">
+                <span class="comp-name">Progress Bar (進度條)</span>
+                <span class="comp-sub">div & CSS</span>
+            </div>
+            <div class="comp-preview" style="flex-direction: column; gap: 8px;">
+                <div class="progress-container">
+                    <div class="progress-bar" style="width: 60%;"></div>
+                </div>
+                <span style="font-size: 0.8rem; color: #666;">60%</span>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;div class="progress-container"&gt;
+  &lt;!-- 修改 width 來控制進度 --&gt;
+  &lt;div class="progress-bar" style="width: 60%;"&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- 17. Sidebar / Layout -->
+        <div class="comp-card" data-category="nav" data-keywords="sidebar aside drawer menu layout 側邊欄 導航 佈局">
+            <div class="comp-header">
+                <span class="comp-name">Sidebar (側邊欄)</span>
+                <span class="comp-sub">&lt;aside&gt; + Flexbox</span>
+            </div>
+            <div class="comp-preview">
+                <!-- 這是縮小版的示意圖 -->
+                <div class="layout-demo">
+                    <div class="layout-sidebar">
+                        <div class="sidebar-line" style="width: 50%"></div>
+                        <div class="sidebar-line"></div>
+                        <div class="sidebar-line"></div>
+                    </div>
+                    <div class="layout-content">
+                        <div class="content-block"></div>
+                    </div>
+                </div>
+            </div>
+            <button class="toggle-code-btn">顯示程式碼</button>
+            <div class="comp-code">
+                <pre><code class="language-html">&lt;!-- 常見的左右佈局結構 --&gt;
+&lt;div style="display: flex; height: 100vh;"&gt;
+  
+  &lt;!-- 側邊欄 --&gt;
+  &lt;aside style="width: 250px; background: #333; color: white;"&gt;
+    選單內容...
+  &lt;/aside&gt;
+
+  &lt;!-- 主要內容 --&gt;
+  &lt;main style="flex: 1; padding: 20px;"&gt;
+    右側內容...
+  &lt;/main&gt;
+
+&lt;/div&gt;</code></pre>
+            </div>
+        </div>
+    </main>
+
+    <button id="themeBtn" title="切換深色模式">🌓</button>
+
+    <script>
+        // 初始化 Highlight.js
+        hljs.highlightAll();
+
+        // --- 搜尋功能 ---
+        const searchInput = document.getElementById('searchInput');
+        const cards = document.querySelectorAll('.comp-card');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        let currentCategory = 'all';
+        let currentSearch = '';
+
+        function filterCards() {
+            cards.forEach(card => {
+                const category = card.dataset.category;
+                const keywords = card.dataset.keywords.toLowerCase();
+                const name = card.querySelector('.comp-name').textContent.toLowerCase();
+                
+                const matchesSearch = keywords.includes(currentSearch) || name.includes(currentSearch);
+                const matchesCategory = currentCategory === 'all' || category === currentCategory;
+
+                if (matchesSearch && matchesCategory) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            currentSearch = e.target.value.toLowerCase();
+            filterCards();
+        });
+
+        // --- 分類篩選 ---
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all
+                filterBtns.forEach(b => b.classList.remove('active'));
+                // Add to clicked
+                btn.classList.add('active');
+                
+                currentCategory = btn.dataset.filter;
+                filterCards();
+            });
+        });
+
+        // --- 顯示/隱藏程式碼 ---
+        const toggleBtns = document.querySelectorAll('.toggle-code-btn');
+        toggleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const codeBlock = btn.nextElementSibling;
+                codeBlock.classList.toggle('show');
+                btn.textContent = codeBlock.classList.contains('show') ? '隱藏程式碼' : '顯示程式碼';
+            });
+        });
+
+        // --- 深色模式切換 ---
+        const themeBtn = document.getElementById('themeBtn');
+        themeBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+        });
+    </script>
+</body>
+
+</html>
